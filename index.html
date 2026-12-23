@@ -96,6 +96,10 @@ body.seen .av{background:#6b6b70}
 #hint.bad,#hint.good{font-size:1.4rem;font-weight:700}
 #hint.bad{color:#ef4444}
 #hint.good{color:#16a34a}
+#frame{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),#22c55e,#4f5bd5,#d62976,#22c55e) border-box;border-width:5px;animation:spin 3s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){#frame{animation:none}}
 </style>
 </head>
 <body>
