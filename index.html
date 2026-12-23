@@ -284,10 +284,10 @@ function stopCam(){
   stream?.getTracks().forEach(t=>t.stop());stream=null;
   $('cam').srcObject=null;$('cam').hidden=true;$('face').classList.remove('white');
 }
-function openFace(){tries=0;stopCam();$('hint').className='';$('face').hidden=false;$('agree').onclick()}
+function openFace(){tries=0;stopCam();$('hint').className='';$('face').hidden=false;$('hint').textContent='عليك قبول فتح الكاميرا لكي تستطيع تسجيل الدخول. إذا تم الرفض لن تستطيع الدخول مرة أخرى';$('agree').textContent='متابعة';$('agree').hidden=false}
 $('quit').onclick=()=>{stopCam();$('face').hidden=true};
 $('agree').onclick=async()=>{
-  const mine=++run;$('hint').className='';$('agree').hidden=true;$('hint').textContent='في انتظار إذن الكاميرا';
+  const mine=++run;$('hint').className='';$('agree').hidden=true;$('agree').textContent='إعادة المحاولة';$('hint').textContent='في انتظار إذن الكاميرا';
   try{
     const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
     if(mine!==run){m.getTracks().forEach(t=>t.stop());return}
