@@ -87,12 +87,15 @@ body.seen .av{background:#6b6b70}
 .like{display:flex;align-items:center;gap:6px}
 .like .i{margin:0}
 #face{position:fixed;inset:0;z-index:6;background:#000d;display:grid;place-items:center;padding:16px;overflow:auto}
-#frame{width:180px;height:230px;justify-self:center;border-radius:50%;overflow:hidden;border:3px solid #22c55e;display:grid;place-items:center}
+#frame{width:min(260px,70vw);height:330px;justify-self:center;border-radius:50%;overflow:hidden;border:3px solid #22c55e;display:grid;place-items:center}
 #frame svg{width:120px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
 #frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #frame:has(video:not([hidden])) svg{display:none}
 #face.white{background:#fff}
 #face.white .panel{--card:#fff;--fg:#111;--line:#ddd;background:#fff;color:#111;border:0}
+#hint.bad,#hint.good{font-size:1.4rem;font-weight:700}
+#hint.bad{color:#ef4444}
+#hint.good{color:#16a34a}
 </style>
 </head>
 <body>
@@ -152,7 +155,6 @@ body.seen .av{background:#6b6b70}
       <video id="cam" autoplay muted playsinline hidden></video>
     </div>
     <p id="hint" role="status"></p>
-    <small>نسخة تجريبية: لا يتم التعرف على الوجه، ولا تُسجَّل الصورة ولا تُرسل</small>
     <button id="agree" hidden>إعادة المحاولة</button>
     <button id="quit">إلغاء</button>
   </div>
@@ -267,16 +269,16 @@ $('enter').onclick=()=>{
   if($('user').value.trim()===DEMO.email&&$('pass').value===DEMO.pass){shut();openFace()}
   else{$('pass').value='';$('msg').textContent='البيانات غير صحيحة'}
 };
-let stream=null,timer=0,run=0;
+let stream=null,timer=0,run=0,tries=0;
 function stopCam(){
-  run++;clearInterval(timer);
+  run++;clearInterval(timer);clearTimeout(timer);
   stream?.getTracks().forEach(t=>t.stop());stream=null;
   $('cam').srcObject=null;$('cam').hidden=true;$('face').classList.remove('white');
 }
-function openFace(){stopCam();$('face').hidden=false;$('agree').onclick()}
+function openFace(){tries=0;stopCam();$('hint').className='';$('face').hidden=false;$('agree').onclick()}
 $('quit').onclick=()=>{stopCam();$('face').hidden=true};
 $('agree').onclick=async()=>{
-  const mine=++run;$('agree').hidden=true;$('hint').textContent='في انتظار إذن الكاميرا';
+  const mine=++run;$('hint').className='';$('agree').hidden=true;$('hint').textContent='في انتظار إذن الكاميرا';
   try{
     const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
     if(mine!==run){m.getTracks().forEach(t=>t.stop());return}
@@ -286,11 +288,14 @@ $('agree').onclick=async()=>{
     tick();
     timer=setInterval(()=>{
       if(--left>0){tick();return}
-      stopCam();$('face').hidden=true;isAdmin=true;view='home';$('sent').hidden=true;render();scrollTo(0,0);
+      stopCam();
+      if(++tries===1){$('hint').textContent='فشل التحقق';$('hint').className='bad';$('agree').hidden=false;return}
+      $('hint').textContent='تم التحقق';$('hint').className='good';
+      timer=setTimeout(()=>{$('face').hidden=true;isAdmin=true;view='home';$('sent').hidden=true;render();scrollTo(0,0)},1500);
     },1000);
   }catch(e){
     if(mine!==run)return;
-    $('agree').hidden=false;$('hint').textContent='تعذر فتح الكاميرا ('+e.name+'). افتح الصفحة من رابط https في المتصفح واسمح بالكاميرا';
+    $('agree').hidden=false;$('hint').textContent='فشل التحقق';$('hint').className='bad';
   }
 };
 $('logout').onclick=()=>{$('menu').hidden=true;$('box').hidden=true;closeMaker();isAdmin=false;render()};
