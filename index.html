@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spotted.__.taiba.jilali</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#121214;--fg:#f5f5f7;--line:#2a2a2e;color-scheme:dark}
+:root.light{--bg:#fff;--card:#f7f7f8;--fg:#111;--line:#ddd;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Tajawal,sans-serif}
+main,header{max-width:560px;margin:auto;padding:12px}
+header,.head{display:flex;align-items:center;gap:8px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line)}
+.name{font:1rem/1.8 Pacifico,cursive;direction:ltr;min-width:0;overflow-wrap:anywhere;color:inherit;text-decoration:none}
+.av{flex:none;width:44px;height:44px;padding:2px;border-radius:50%;background:linear-gradient(45deg,#fa7e1e,#d62976,#4f5bd5)}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg);display:block}
+button,.btn{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer;text-decoration:none;text-align:center}
+.end{margin-inline-start:auto;display:flex;gap:6px}
+input{width:100%;font:inherit;margin-bottom:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px}
+textarea{width:100%;min-height:90px;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+article p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+aside{position:fixed;inset:0 0 0 auto;width:230px;background:var(--card);border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;z-index:2}
+[hidden]{display:none!important}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#theme .b,#mute .b,:root.light #theme .a,#mute.off .a{display:none}
+:root.light #theme .b,#mute.off .b{display:block}
+#dots{border:0;background:none;padding:6px}
+aside button{display:flex;align-items:center;gap:10px}
+aside .i{margin:0}
+.av{cursor:pointer}
+#story{position:fixed;inset:0;z-index:5;background:#000d;display:grid;place-items:center}
+#card{position:relative;width:min(100%,420px);height:min(100%,760px);background:#111;color:#fff;border-radius:14px;overflow:hidden;direction:ltr;touch-action:none;user-select:none}
+#slide{width:100%;height:100%;display:grid;place-items:center;padding:24px;text-align:center;font-size:1.6rem}
+#slide img{max-width:100%;max-height:100%;pointer-events:none}
+#top{position:absolute;inset:0 0 auto;padding:10px}
+#bars{display:flex;gap:4px}
+#bars span{flex:1;height:3px;background:#fff5;border-radius:3px;overflow:hidden}
+#bars i{display:block;height:100%;width:0;background:#fff}
+#bars .done i{width:100%}
+#bars .now i{animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
+#who{display:flex;align-items:center;gap:8px;margin-top:8px}
+#who img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#who button{margin-left:auto;background:none;border:0;color:#fff}
+article{border-radius:20px;padding:16px;box-shadow:0 6px 20px #0003}
+article .head{padding-bottom:10px;border-bottom:1px solid var(--line)}
+article p{font-size:1.2rem;text-align:center;padding:22px 6px;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.foot button{border:0;background:none}
+.like[aria-pressed=true]{color:#ed4956}
+.like[aria-pressed=true] .i{fill:currentColor}
+header,.head{direction:ltr}
+#admin{position:fixed;inset:0;z-index:4;background:#000c;display:grid;place-items:center;padding:16px}
+.panel{width:min(100%,320px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px;text-align:center}
+.panel h2{margin:0;font-size:1.2rem}
+#sent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.i.ok{width:52px;height:52px;color:#22c55e;margin:0 auto 6px}
+#slide{padding:0}
+.sc{width:100%;height:100%;display:grid;place-items:center;padding:24px;direction:rtl}
+.sc span,#preview span{background:#0006;color:#fff;font-weight:700;padding:8px 16px;border-radius:14px;overflow-wrap:anywhere;max-width:100%}
+.sc span:empty,#preview span:empty{display:none}
+#maker{position:fixed;inset:0;z-index:4;background:#000c;overflow:auto;padding:16px}
+#maker .panel{margin:auto}
+#preview{height:220px;border-radius:16px;display:grid;place-items:center;padding:12px;overflow:hidden}
+#colors{display:flex;gap:8px;justify-content:center}
+#colors button{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid transparent}
+#colors button[aria-pressed=true]{border-color:var(--fg)}
+body{padding-bottom:80px}
+#nav{position:fixed;inset:auto 0 0;z-index:1;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px}
+#nav button{border:0;background:none;font-size:.8rem;opacity:.55}
+#nav button[aria-current=true]{opacity:1}
+#maker .panel{width:min(100%,420px);gap:10px}
+#preview{height:auto;width:auto;aspect-ratio:9/16;max-height:48vh;max-height:48dvh;justify-self:center;min-height:240px}
+#maker input,#maker button{min-height:44px;font-size:16px}
+#maker input[type=file]{font-size:14px}
+#colors{flex-wrap:wrap}
+#maker #colors button{min-height:40px;width:40px;height:40px}
+@media (max-width:500px){
+  #maker{padding:0;background:var(--bg)}
+  #maker .panel{width:100%;min-height:100%;border:0;border-radius:0;align-content:start;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+  #card{width:100%;height:100%;border-radius:0}
+}
+body.seen .av{background:#6b6b70}
+.like{display:flex;align-items:center;gap:6px}
+.like .i{margin:0}
+#face{position:fixed;inset:0;z-index:6;background:#000d;display:grid;place-items:center;padding:16px;overflow:auto}
+#frame{width:180px;height:230px;justify-self:center;border-radius:50%;overflow:hidden;border:3px solid #22c55e;display:grid;place-items:center}
+#frame svg{width:120px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
+#frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#frame:has(video:not([hidden])) svg{display:none}
+#face.white{background:#fff}
+#face.white .panel{--card:#fff;--fg:#111;--line:#ddd;background:#fff;color:#111;border:0}
+</style>
+</head>
+<body>
+<header>
+  <span class="av"><img alt="صورة الحساب"></span>
+  <a class="name" href="https://www.instagram.com/spotted.__.taiba.jilali/" target="_blank" rel="noopener">spotted.__.taiba.jilali</a>
+  <span class="end"><button id="plus" aria-label="نشر قصة" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="write">اسبوتي</button><button id="dots" aria-label="القائمة"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></span>
+</header>
+<aside id="menu" hidden>
+  <button id="close" aria-label="إغلاق"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>إغلاق</span></button>
+  <button id="login" aria-label="دخول" title="دخول"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>دخول</span></button>
+  <button id="theme" aria-label="الثيم" title="الثيم"><svg class="i a" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg><svg class="i b" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>الثيم</span></button>
+  <button id="mute" aria-label="الصوت" title="الصوت"><svg class="i a" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><svg class="i b" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg><span>الصوت</span></button>
+  <button id="logout" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></svg><span>خروج</span></button>
+</aside>
+<div id="story" hidden>
+  <div id="card">
+    <div id="slide"></div>
+    <div id="top">
+      <div id="bars"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+      <div id="who"><img alt=""><span class="name">spotted.__.taiba.jilali</span>
+        <button id="x" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    </div>
+  </div>
+</div>
+<div id="admin" hidden>
+  <div class="panel">
+    <h2>مخصصة للأدمن فقط</h2>
+    <input id="user" placeholder="البريد الإلكتروني" autocomplete="off">
+    <input id="pass" type="password" placeholder="كلمة السر" autocomplete="off">
+    <button id="enter">دخول</button>
+    <button id="cancel">إغلاق</button>
+    <p id="msg" role="status"></p>
+  </div>
+</div>
+<div id="maker" hidden>
+  <div class="panel">
+    <h2>قصة جديدة</h2>
+    <div id="preview"><span></span></div>
+    <input id="storytext" placeholder="اكتب نص القصة" maxlength="200">
+    <div id="colors"></div>
+    <label>رفع صورة (اختياري)<input id="file" type="file" accept="image/*"></label>
+    <button id="addstory">نشر القصة</button>
+    <button id="stop">إلغاء</button>
+    <p id="err" role="status"></p>
+  </div>
+</div>
+<nav id="nav" hidden>
+  <button id="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></svg><span>الرئيسية</span></button>
+  <button id="inbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg><span>الطلبات <b id="badge">0</b></span></button>
+</nav>
+<div id="face" hidden>
+  <div class="panel">
+    <h2>التحقق من الأدمن</h2>
+    <div id="frame">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 9.5h.01M15.5 9.5h.01M12 10v3h-1M8.5 16c2 1.6 5 1.6 7 0"/></svg>
+      <video id="cam" autoplay muted playsinline hidden></video>
+    </div>
+    <p id="hint" role="status"></p>
+    <small>نسخة تجريبية: لا يتم التعرف على الوجه، ولا تُسجَّل الصورة ولا تُرسل</small>
+    <button id="agree" hidden>إعادة المحاولة</button>
+    <button id="quit">إلغاء</button>
+  </div>
+</div>
+<main>
+  <div id="box" hidden>
+    <textarea id="text" placeholder="اكتب منشورك هنا"></textarea>
+    <p><button id="post">نشر</button> <button id="undo">إلغاء</button></p>
+  </div>
+  <p id="sent" role="status" hidden><svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>سيتم نشر سبوتك بعد التحقق منه من طرف الأدمن</p>
+  <section id="dash" hidden>
+        <h3>طلبات النشر (<span id="count">0</span>)</h3>
+    <div id="requests"></div>
+    <h3>المنشورات</h3>
+  </section>
+  <div id="feed"></div>
+</main>
+<script>
+const IMG="https://i.imgur.com/QVkszRC_d.jpeg?maxwidth=520&shape=thumb&fidelity=high";
+const DEMO={email:'admin@spotted.test',pass:'admin123'};
+const $=id=>document.getElementById(id);
+document.querySelector('header img').src=IMG;
+document.querySelector('#who img').src=IMG;
+let muted=false,isAdmin=false,view='home',color=0,photo='';
+const COLORS=['#fa7e1e,#d62976','#962fbf,#4f5bd5','#11998e,#38ef7d','#0f2027,#2c5364','#f953c6,#b91d73','#000,#434343'];
+const bg=k=>`linear-gradient(160deg,${COLORS[k]||COLORS[0]})`;
+let db={posts:['مرحبا بكم في صفحتنا','شاركونا أجمل ذكرياتكم'],pending:[],stories:['مرحبا بكم في صفحتنا']};
+try{db=Object.assign(db,JSON.parse(localStorage.getItem('spot'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('spot',JSON.stringify(db))}catch(e){}};
+function btn(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+function card(t){
+  const a=document.createElement('article');
+  a.innerHTML='<div class="head"><span class="av"><img alt=""></span><span class="name">spotted.__.taiba.jilali</span></div><p></p><div class="foot"></div>';
+  a.querySelector('img').src=IMG;
+  a.querySelector('p').textContent=t;
+  return a;
+}
+const ring=()=>document.body.classList.toggle('seen',db.seen===db.stories.length);
+function render(){
+  $('feed').replaceChildren();
+  db.posts.forEach((t,i)=>{
+    const a=card(t),f=a.querySelector('.foot');
+    const like=btn('',()=>setLike(!(db.likes||{})[t]));
+    like.className='like';like.setAttribute('aria-label','إعجاب');like.setAttribute('aria-pressed','false');
+    like.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z"/></svg><span></span>';
+    const paint=()=>{const v=!!(db.likes||{})[t];like.setAttribute('aria-pressed',v);like.querySelector('span').textContent=v?1:0};
+    const setLike=v=>{(db.likes||={})[t]=v;save();paint()};
+    paint();
+    a.querySelector('p').ondblclick=()=>setLike(true);
+    f.append(like,btn('نسخ',e=>{const b=e.target;navigator.clipboard?.writeText(t).then(()=>{b.textContent='تم النسخ'},()=>{})}));
+    if(isAdmin)f.append(btn('حذف',()=>{db.posts.splice(i,1);save();render()}));
+    $('feed').prepend(a);
+  });
+  const req=isAdmin&&view==='requests';
+  $('dash').hidden=!req;$('feed').hidden=req;
+  $('nav').hidden=$('plus').hidden=$('logout').hidden=!isAdmin;
+  $('badge').textContent=db.pending.length;
+  $('home').setAttribute('aria-current',!req);$('inbox').setAttribute('aria-current',req);
+  $('count').textContent=db.pending.length;
+  $('requests').replaceChildren(...db.pending.map((t,i)=>{
+    const a=card(t);
+    a.querySelector('.foot').append(
+      btn('موافقة',()=>{db.posts.push(...db.pending.splice(i,1));save();render()}),
+      btn('حذف',()=>{db.pending.splice(i,1);save();render()}));
+    return a;
+  }));
+}
+function beep(){if(muted)return;try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+.12);o.onended=()=>c.close()}catch(e){}}
+$('write').onclick=()=>{$('sent').hidden=true;$('box').hidden=!$('box').hidden};
+$('undo').onclick=()=>{$('text').value='';$('box').hidden=true};
+$('post').onclick=()=>{
+  const t=$('text').value.trim();
+  if(!t)return;
+  (isAdmin?db.posts:db.pending).push(t);save();render();
+  $('sent').hidden=isAdmin;
+  $('text').value='';$('box').hidden=true;beep();
+};
+function preview(){
+  const v=$('preview');v.style.background=photo?`center/cover url(${photo})`:bg(color);
+  v.firstChild.textContent=$('storytext').value;
+  [...$('colors').children].forEach((b,k)=>b.setAttribute('aria-pressed',!photo&&k===color));
+}
+$('colors').append(...COLORS.map((_,k)=>{const b=btn('',()=>{color=k;photo='';$('file').value='';preview()});b.style.background=bg(k);b.setAttribute('aria-label','لون '+(k+1));return b}));
+$('storytext').oninput=preview;
+$('file').onchange=()=>{
+  const f=$('file').files[0];if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const r=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u);preview()};
+  im.onerror=()=>{$('err').textContent='تعذر فتح الصورة'};
+  im.src=u;
+};
+const closeMaker=()=>{$('maker').hidden=true;$('storytext').value=$('file').value=$('err').textContent='';photo='';color=0};
+$('plus').onclick=()=>{$('maker').hidden=false;preview()};
+$('stop').onclick=closeMaker;
+$('addstory').onclick=()=>{
+  const t=$('storytext').value.trim();
+  if(!t&&!photo){$('err').textContent='اكتب نصًا أو ارفع صورة';return}
+  db.stories.push({t,c:color,img:photo});
+  try{localStorage.setItem('spot',JSON.stringify(db))}catch(e){}
+  closeMaker();beep();ring();$('story').hidden=false;show(db.stories.length);
+};
+$('home').onclick=()=>{view='home';render();scrollTo(0,0)};
+$('inbox').onclick=()=>{view='requests';render();scrollTo(0,0)};
+$('dots').onclick=()=>{$('menu').hidden=false};
+$('close').onclick=()=>{$('menu').hidden=true};
+$('theme').onclick=()=>{document.documentElement.classList.toggle('light')};
+$('mute').onclick=e=>{muted=!muted;e.currentTarget.classList.toggle('off',muted)};
+const shut=()=>{$('admin').hidden=true;$('user').value=$('pass').value=$('msg').textContent=''};
+$('login').onclick=()=>{$('menu').hidden=true;if(!isAdmin)$('admin').hidden=false;};
+$('cancel').onclick=shut;
+$('enter').onclick=()=>{
+  if($('user').value.trim()===DEMO.email&&$('pass').value===DEMO.pass){shut();openFace()}
+  else{$('pass').value='';$('msg').textContent='البيانات غير صحيحة'}
+};
+let stream=null,timer=0,run=0;
+function stopCam(){
+  run++;clearInterval(timer);
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
+  $('cam').srcObject=null;$('cam').hidden=true;$('face').classList.remove('white');
+}
+function openFace(){stopCam();$('face').hidden=false;$('agree').onclick()}
+$('quit').onclick=()=>{stopCam();$('face').hidden=true};
+$('agree').onclick=async()=>{
+  const mine=++run;$('agree').hidden=true;$('hint').textContent='في انتظار إذن الكاميرا';
+  try{
+    const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    if(mine!==run){m.getTracks().forEach(t=>t.stop());return}
+    stream=m;$('cam').srcObject=m;$('cam').hidden=false;$('face').classList.add('white');
+    let left=10;
+    const tick=()=>{$('hint').textContent='قف في مكان فيه ضوء وانظر إلى الكاميرا: '+left};
+    tick();
+    timer=setInterval(()=>{
+      if(--left>0){tick();return}
+      stopCam();$('face').hidden=true;isAdmin=true;view='home';$('sent').hidden=true;render();scrollTo(0,0);
+    },1000);
+  }catch(e){
+    if(mine!==run)return;
+    $('agree').hidden=false;$('hint').textContent='تعذر فتح الكاميرا ('+e.name+'). افتح الصفحة من رابط https في المتصفح واسمح بالكاميرا';
+  }
+};
+$('logout').onclick=()=>{$('menu').hidden=true;$('box').hidden=true;closeMaker();isAdmin=false;render()};
+let n=0,x0=0,y0=0,t0=0;
+const all=()=>[null,...db.stories];
+function show(i){
+  const slides=all();
+  if(i>=slides.length){$('story').hidden=true;$('bars').replaceChildren();return}
+  n=Math.max(i,0);
+  const d=slides[n];let el;
+  if(d===null)el=Object.assign(new Image(),{src:IMG,alt:''});
+  else{
+    const o=typeof d==='string'?{t:d,c:0}:d;
+    el=document.createElement('div');el.className='sc';
+    el.style.background=o.img?`center/contain no-repeat url(${o.img}) #000`:bg(o.c);
+    if(o.t)el.appendChild(document.createElement('span')).textContent=o.t;
+  }
+  $('slide').replaceChildren(el);
+  $('bars').replaceChildren(...slides.map((_,k)=>{const b=document.createElement('span');b.innerHTML='<i></i>';b.className=k<n?'done':k===n?'now':'';return b}));
+}
+const pause=v=>{const i=$('bars').children[n]?.firstChild;if(i)i.style.animationPlayState=v?'paused':''};
+$('bars').addEventListener('animationend',()=>show(n+1));
+document.addEventListener('click',e=>{if(e.target.closest('.av')){$('story').hidden=false;show(0);db.seen=db.stories.length;save();ring()}});
+$('x').onclick=()=>{$('story').hidden=true;$('bars').replaceChildren()};
+$('card').onpointerdown=e=>{if(e.target.closest('#x'))return;x0=e.clientX;y0=e.clientY;t0=Date.now();pause(true)};
+$('card').onpointerup=e=>{
+  if(e.target.closest('#x'))return;
+  pause(false);
+  const dx=e.clientX-x0,dy=e.clientY-y0;
+  if(dy>80)$('x').onclick();
+  else if(Math.abs(dx)>50)show(dx<0?n+1:n-1);
+  else if(Date.now()-t0<300){const r=$('card').getBoundingClientRect();show(e.clientX-r.left<r.width/3?n-1:n+1)}
+};
+$('card').onpointercancel=()=>pause(false);
+render();ring();
+</script>
+</body>
+</html>
