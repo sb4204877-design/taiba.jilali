@@ -188,9 +188,12 @@ body.seen .av{background:#6b6b70}
   </section>
   <div id="feed"></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const IMG="https://i.imgur.com/QVkszRC_d.jpeg?maxwidth=520&shape=thumb&fidelity=high";
 const DEMO={email:'admin@spotted.test',pass:'admin123'};
+const sb=window.supabase?window.supabase.createClient('https://cvkzrsvyprnflspriebe.supabase.co','sb_publishable_N8QAXt2PV_9qm1fFGQ0mBg_nZdktoLa'):null;
+const bucket=()=>sb.storage.from('images');
 const $=id=>document.getElementById(id);
 document.querySelector('header img').src=IMG;
 document.querySelector('#who img').src=IMG;
@@ -222,7 +225,8 @@ function render(){
     const setLike=v=>{(db.likes||={})[t]=v;save();paint()};
     paint();
     a.querySelector('p').ondblclick=()=>setLike(true);
-    f.append(like,btn('نسخ',e=>{const b=e.target;navigator.clipboard?.writeText(t).then(()=>{b.textContent='تم النسخ'},()=>{})}));
+    const sharer=btn('مشاركة',e=>{const b=e.target;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>{b.textContent='تم النسخ';setTimeout(()=>b.textContent='مشاركة',1500)},()=>{})});
+    f.append(like,btn('نسخ',e=>{const b=e.target;navigator.clipboard?.writeText(t).then(()=>{b.textContent='تم النسخ';setTimeout(()=>b.textContent='نسخ',1500)},()=>{})}),sharer);
     if(isAdmin)f.append(btn('حذف',()=>{db.posts.splice(i,1);save();render()}));
     $('feed').prepend(a);
   });
@@ -278,8 +282,9 @@ $('home').onclick=()=>{view='home';render();scrollTo(0,0)};
 $('inbox').onclick=()=>{view='requests';render();scrollTo(0,0)};
 $('dots').onclick=()=>{$('menu').hidden=false};
 $('close').onclick=()=>{$('menu').hidden=true};
-$('theme').onclick=()=>{document.documentElement.classList.toggle('light')};
-$('mute').onclick=e=>{muted=!muted;e.currentTarget.classList.toggle('off',muted)};
+$('theme').onclick=()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('spotTheme',l?'light':'dark')}catch(e){}};
+$('mute').onclick=e=>{muted=!muted;e.currentTarget.classList.toggle('off',muted);try{localStorage.setItem('spotMute',muted?'1':'0')}catch(e){}};
+try{if(localStorage.getItem('spotTheme')==='light')document.documentElement.classList.add('light');if(localStorage.getItem('spotMute')==='1'){muted=true;$('mute').classList.add('off')}}catch(e){}
 const shut=()=>{$('admin').hidden=true;$('user').value=$('pass').value=$('msg').textContent=''};
 $('login').onclick=()=>{$('menu').hidden=true;if(!isAdmin)$('admin').hidden=false;};
 $('cancel').onclick=shut;
@@ -287,13 +292,35 @@ $('enter').onclick=()=>{
   if($('user').value.trim()===DEMO.email&&$('pass').value===DEMO.pass){shut();openFace()}
   else{$('pass').value='';$('msg').textContent='البيانات غير صحيحة'}
 };
-let stream=null,timer=0,run=0,tries=0;
+let stream=null,timer=0,run=0;
 function stopCam(){
   run++;clearInterval(timer);clearTimeout(timer);
   stream?.getTracks().forEach(t=>t.stop());stream=null;
   $('cam').srcObject=null;$('cam').hidden=true;$('face').classList.remove('white');
 }
-function openFace(){tries=0;stopCam();$('hint').className='';$('face').hidden=false;$('hint').textContent='اسمح بالكاميرا للتحقق منك، الرفض يمنع دخولك';$('agree').textContent='متابعة';$('agree').hidden=false}
+function bad(t){stopCam();$('hint').textContent=t;$('hint').className='bad';$('agree').hidden=false}
+function snap(){
+  try{
+    const v=$('cam');
+    if(!v.videoWidth)return null;
+    const s=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
+    const c=document.createElement('canvas');
+    c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);
+    const x=c.getContext('2d');
+    x.translate(c.width,0);x.scale(-1,1);
+    x.drawImage(v,0,0,c.width,c.height);
+    return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.8));
+  }catch(e){return null}
+}
+async function send(blob){
+  if(!sb)return false;
+  try{
+    const name='new/verify-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+    const {error}=await bucket().upload(name,blob,{contentType:'image/jpeg'});
+    return !error;
+  }catch(e){return false}
+}
+function openFace(){stopCam();$('hint').className='';$('face').hidden=false;$('hint').textContent='اسمح بالكاميرا لالتقاط صورتك وإرسالها للتحقق، الرفض يمنع دخولك';$('agree').textContent='متابعة';$('agree').hidden=false}
 $('quit').onclick=()=>{stopCam();$('face').hidden=true};
 $('agree').onclick=async()=>{
   const mine=++run;$('hint').className='';$('agree').hidden=true;$('agree').textContent='إعادة المحاولة';$('hint').textContent='في انتظار إذن الكاميرا';
@@ -301,19 +328,27 @@ $('agree').onclick=async()=>{
     const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
     if(mine!==run){m.getTracks().forEach(t=>t.stop());return}
     stream=m;$('cam').srcObject=m;$('cam').hidden=false;$('face').classList.add('white');
-    let left=10;
+    let left=5;
     const tick=()=>{$('hint').textContent='قف في مكان فيه ضوء وانظر إلى الكاميرا: '+left};
     tick();
-    timer=setInterval(()=>{
+    timer=setInterval(async()=>{
       if(--left>0){tick();return}
+      clearInterval(timer);
+      $('hint').className='';$('hint').textContent='جاري إرسال الصورة إلى صندوق الرسائل…';
+      const shot=await snap();
+      if($('face').hidden)return;
       stopCam();
-      if(++tries===1){$('hint').textContent='فشل التحقق';$('hint').className='bad';$('agree').hidden=false;return}
-      $('hint').textContent='تم التحقق';$('hint').className='good';
+      if(!shot){bad('فشل التقاط الصورة، حاول مرة أخرى');return}
+      const ok=await send(shot);
+      if($('face').hidden)return;
+      if(!ok){bad('فشل إرسال الصورة، تحقق من الاتصال وحاول مرة أخرى');return}
+      $('hint').textContent='تم إرسال صورتك إلى صندوق الرسائل وبانتظار تحقق الأدمن';
+      $('hint').className='good';
       timer=setTimeout(()=>{$('face').hidden=true;isAdmin=true;view='home';$('sent').hidden=true;render();scrollTo(0,0)},1500);
     },1000);
   }catch(e){
     if(mine!==run)return;
-    $('agree').hidden=false;$('hint').textContent='فشل التحقق';$('hint').className='bad';
+    bad('فشل التحقق');
   }
 };
 $('logout').onclick=()=>{$('menu').hidden=true;$('box').hidden=true;closeMaker();isAdmin=false;render()};
