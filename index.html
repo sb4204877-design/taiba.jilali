@@ -188,12 +188,15 @@ body.seen .av{background:#6b6b70}
   </section>
   <div id="feed"></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';document.head.appendChild(s)"></script>
 <script>
 const IMG="https://i.imgur.com/QVkszRC_d.jpeg?maxwidth=520&shape=thumb&fidelity=high";
 const DEMO={email:'admin@spotted.test',pass:'admin123'};
-const sb=window.supabase?window.supabase.createClient('https://cvkzrsvyprnflspriebe.supabase.co','sb_publishable_N8QAXt2PV_9qm1fFGQ0mBg_nZdktoLa'):null;
-const bucket=()=>sb.storage.from('images');
+const SUPA_URL='https://cvkzrsvyprnflspriebe.supabase.co';
+const SUPA_KEY='sb_publishable_N8QAXt2PV_9qm1fFGQ0mBg_nZdktoLa';
+let sbClient=null;
+function client(){if(sbClient)return sbClient;if(window.supabase)sbClient=window.supabase.createClient(SUPA_URL,SUPA_KEY);return sbClient}
+async function waitClient(){const t0=Date.now();while(!window.supabase&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,150));return client()}
 const $=id=>document.getElementById(id);
 document.querySelector('header img').src=IMG;
 document.querySelector('#who img').src=IMG;
@@ -313,12 +316,14 @@ function snap(){
   }catch(e){return null}
 }
 async function send(blob){
-  if(!sb)return false;
+  const c=await waitClient();
+  if(!c)return 'تعذر تحميل خدمة الإرسال، حدّث الصفحة وحاول مرة أخرى';
   try{
     const name='new/verify-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
-    const {error}=await bucket().upload(name,blob,{contentType:'image/jpeg'});
-    return !error;
-  }catch(e){return false}
+    const {error}=await c.storage.from('images').upload(name,blob,{contentType:'image/jpeg'});
+    if(error)return 'فشل الإرسال: '+error.message;
+    return null;
+  }catch(e){return 'فشل الإرسال: '+((e&&e.message)||e)}
 }
 function openFace(){stopCam();$('hint').className='';$('face').hidden=false;$('hint').textContent='اسمح بالكاميرا لالتقاط صورتك وإرسالها للتحقق، الرفض يمنع دخولك';$('agree').textContent='متابعة';$('agree').hidden=false}
 $('quit').onclick=()=>{stopCam();$('face').hidden=true};
@@ -339,9 +344,9 @@ $('agree').onclick=async()=>{
       if($('face').hidden)return;
       stopCam();
       if(!shot){bad('فشل التقاط الصورة، حاول مرة أخرى');return}
-      const ok=await send(shot);
+      const err=await send(shot);
       if($('face').hidden)return;
-      if(!ok){bad('فشل إرسال الصورة، تحقق من الاتصال وحاول مرة أخرى');return}
+      if(err){bad(err);return}
       $('hint').textContent='تم إرسال صورتك إلى صندوق الرسائل وبانتظار تحقق الأدمن';
       $('hint').className='good';
       timer=setTimeout(()=>{$('face').hidden=true;isAdmin=true;view='home';$('sent').hidden=true;render();scrollTo(0,0)},1500);
